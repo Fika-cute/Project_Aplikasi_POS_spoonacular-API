@@ -12,7 +12,6 @@ class LogoAmore extends StatelessWidget {
       width: ukuran,
       height: ukuran,
       fit: BoxFit.contain,
-      // Jika file logo tidak ditemukan, tampil ikon cadangan (aplikasi tidak error)
       errorBuilder: (_, __, ___) => Icon(
         Icons.ramen_dining,
         size: ukuran * 0.7,
