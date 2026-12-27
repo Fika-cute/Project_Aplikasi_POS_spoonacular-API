@@ -12,14 +12,14 @@ class KartuCetakStok extends StatefulWidget {
 }
 
 class _KartuCetakStokState extends State<KartuCetakStok> {
-  bool _sibuk = false;
+  JenisCetakStok? _diproses; // tombol yang sedang mencetak
 
   Future<void> _cetak(JenisCetakStok jenis) async {
-    setState(() => _sibuk = true);
+    setState(() => _diproses = jenis);
 
     try {
       final menu = context.read<MenuProvider>();
-      await menu.muat(); // ambil stok terbaru dari server
+      await menu.muat(); // ambil stok terbaru 
       await cetakStokPdf(menu: menu.semua, jenis: jenis);
     } catch (e) {
       if (mounted) {
@@ -29,7 +29,7 @@ class _KartuCetakStokState extends State<KartuCetakStok> {
       }
     }
 
-    if (mounted) setState(() => _sibuk = false);
+    if (mounted) setState(() => _diproses = null);
   }
 
   @override
@@ -85,14 +85,14 @@ class _KartuCetakStokState extends State<KartuCetakStok> {
       width: double.infinity,
       height: 48,
       child: ElevatedButton.icon(
-        onPressed: _sibuk ? null : () => _cetak(jenis),
+        onPressed: _diproses != null ? null : () => _cetak(jenis),
         style: ElevatedButton.styleFrom(
           backgroundColor: warna,
           foregroundColor: Colors.white,
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         ),
-        icon: _sibuk
+        icon: _diproses == jenis
             ? const SizedBox(
                 width: 18,
                 height: 18,
