@@ -8,6 +8,8 @@ import '../models/pesanan_model.dart';
 import '../providers/pesanan_provider.dart';
 import 'pembayaran_pesanan_page.dart';
 
+const _latar = Color(0xFFF6F6F8);
+
 class PesananPage extends StatelessWidget {
   const PesananPage({super.key});
 
@@ -18,9 +20,20 @@ class PesananPage extends StatelessWidget {
     return DefaultTabController(
       length: 3,
       child: Scaffold(
+        backgroundColor: _latar,
         appBar: AppBar(
-          title: const Text('Pesanan Masuk'),
+          backgroundColor: _latar,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          title: const Text('Pesanan Masuk',
+              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
           bottom: TabBar(
+            labelColor: AppColors.primaryDark,
+            unselectedLabelColor: AppColors.textAbu,
+            indicatorColor: AppColors.primary,
+            indicatorWeight: 3,
+            indicatorSize: TabBarIndicatorSize.tab,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             labelStyle:
                 const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             tabs: [
@@ -41,7 +54,9 @@ class PesananPage extends StatelessWidget {
                 ),
               )
             : p.memuat
-                ? const Center(child: CircularProgressIndicator())
+                ? const Center(
+                    child:
+                        CircularProgressIndicator(color: AppColors.primary))
                 : TabBarView(
                     children: [
                       _Daftar(
@@ -68,8 +83,20 @@ class _Daftar extends StatelessWidget {
   Widget build(BuildContext context) {
     if (data.isEmpty) {
       return Center(
-        child: Text(kosong,
-            style: const TextStyle(fontSize: 17, color: AppColors.textAbu)),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Icon(Icons.receipt_long_outlined,
+                  size: 60, color: AppColors.primary.withAlpha(110)),
+              const SizedBox(height: 12),
+              Text(kosong,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 17, color: AppColors.textAbu)),
+            ],
+          ),
+        ),
       );
     }
 
@@ -94,6 +121,10 @@ class _KartuPesanan extends StatelessWidget {
     final hasil = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(judul,
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
         content: Text(isi, style: const TextStyle(fontSize: 18)),
@@ -104,6 +135,7 @@ class _KartuPesanan extends StatelessWidget {
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(backgroundColor: AppColors.errorBg),
             child: Text(ya,
                 style: const TextStyle(fontSize: 18, color: AppColors.error)),
           ),
@@ -144,230 +176,255 @@ class _KartuPesanan extends StatelessWidget {
     final p = pesanan;
     final prov = context.read<PesananProvider>();
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      elevation: 0,
-      color: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Kepala: nomor antrian, nama, jam
-            Row(
-              children: [
-                if (p.nomorAntrian != null)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 6),
-                    margin: const EdgeInsets.only(right: 10),
-                    decoration: BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      'No. ${p.nomorAntrian.toString().padLeft(3, '0')}',
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold),
-                    ),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(12),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Kepala: nomor antrian, nama, jam
+          Row(
+            children: [
+              if (p.nomorAntrian != null)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  margin: const EdgeInsets.only(right: 12),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(14),
                   ),
-                Expanded(
-                  child: Text(p.namaPembeli,
-                      style: const TextStyle(
-                          fontSize: 20, fontWeight: FontWeight.bold)),
-                ),
-                Text(_jam(p.waktu),
+                  child: Text(
+                    'No. ${p.nomorAntrian.toString().padLeft(3, '0')}',
                     style: const TextStyle(
-                        fontSize: 15, color: AppColors.textAbu)),
-              ],
-            ),
-            const Divider(height: 22),
-
-            // Daftar menu
-            for (final i in p.items)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
-                child: Row(
-                  children: [
-                    Text('${i.qty} x ',
-                        style: const TextStyle(
-                            fontSize: 17, fontWeight: FontWeight.bold)),
-                    Expanded(
-                      child: Text(i.nama,
-                          style: const TextStyle(fontSize: 17)),
-                    ),
-                    Text(formatRupiah(i.subtotal),
-                        style: const TextStyle(
-                            fontSize: 15, color: AppColors.textAbu)),
-                  ],
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800),
+                  ),
                 ),
+              Expanded(
+                child: Text(p.namaPembeli,
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.w800)),
               ),
-            const Divider(height: 22),
-
-            Row(
-              children: [
-                Text('${p.jumlahPorsi} porsi',
-                    style: const TextStyle(
-                        fontSize: 15, color: AppColors.textAbu)),
-                const Spacer(),
-                Text(formatRupiah(p.total),
-                    style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primaryDark)),
-              ],
-            ),
-
-            if (p.totalBerbeda)
-              Container(
-                width: double.infinity,
-                margin: const EdgeInsets.only(top: 8),
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFEF3C7),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  'Total dari website (${formatRupiah(p.totalWeb!)}) berbeda, '
-                  'sudah dihitung ulang sesuai harga menu.',
+              const SizedBox(width: 8),
+              const Icon(Icons.access_time,
+                  size: 15, color: AppColors.textAbu),
+              const SizedBox(width: 4),
+              Text(_jam(p.waktu),
                   style: const TextStyle(
-                      fontSize: 14, color: Color(0xFFB45309)),
+                      fontSize: 15, color: AppColors.textAbu)),
+            ],
+          ),
+          const SizedBox(height: 14),
+
+          // Daftar menu
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: _latar,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Column(
+              children: [
+                for (final i in p.items)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('${i.qty} x ',
+                            style: const TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primaryDark)),
+                        Expanded(
+                          child: Text(i.nama,
+                              style: const TextStyle(fontSize: 17)),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(formatRupiah(i.subtotal),
+                            style: const TextStyle(
+                                fontSize: 15, color: AppColors.textAbu)),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          Row(
+            children: [
+              Text('${p.jumlahPorsi} porsi',
+                  style: const TextStyle(
+                      fontSize: 15, color: AppColors.textAbu)),
+              const Spacer(),
+              Text(formatRupiah(p.total),
+                  style: const TextStyle(
+                      fontSize: 23,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryDark)),
+            ],
+          ),
+
+          if (p.totalBerbeda)
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFEF3C7),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Text(
+                'Total dari website (${formatRupiah(p.totalWeb!)}) berbeda, '
+                'sudah dihitung ulang sesuai harga menu.',
+                style:
+                    const TextStyle(fontSize: 14, color: Color(0xFFB45309)),
+              ),
+            ),
+          const SizedBox(height: 14),
+
+          // Tombol sesuai status
+          if (p.status == StatusPesanan.menunggu)
+            Row(
+              children: [
+                Expanded(
+                  child: _tombolBatal('Tolak', () async {
+                    final ya = await _tanya(
+                      context,
+                      'Tolak pesanan ini?',
+                      'Pesanan dari ${p.namaPembeli} akan ditolak.',
+                      'Ya, Tolak',
+                    );
+                    if (ya && context.mounted) {
+                      await _aksi(
+                          context, () => prov.tolak(p), 'Pesanan ditolak');
+                    }
+                  }),
                 ),
-              ),
-            const SizedBox(height: 14),
-
-            // Tombol sesuai status
-            if (p.status == StatusPesanan.menunggu)
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 52,
-                      child: OutlinedButton(
-                        onPressed: () async {
-                          final ya = await _tanya(
-                            context,
-                            'Tolak pesanan ini?',
-                            'Pesanan dari ${p.namaPembeli} akan ditolak.',
-                            'Ya, Tolak',
-                          );
-                          if (ya && context.mounted) {
-                            await _aksi(context, () => prov.tolak(p),
-                                'Pesanan ditolak');
-                          }
-                        },
-                        style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.error),
-                        child: const Text('Tolak',
-                            style: TextStyle(fontSize: 16)),
-                      ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: _tombolUtama(
+                    'Terima & Proses',
+                    16,
+                    () => _aksi(
+                      context,
+                      () => prov.terima(p),
+                      'Pesanan diterima dan diproses',
+                      segarkanStok: true,
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: SizedBox(
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: () => _aksi(
-                          context,
-                          () => prov.terima(p),
-                          'Pesanan diterima dan diproses',
-                          segarkanStok: true,
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                        ),
-                        child: const Text('Terima & Proses',
-                            style: TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-            if (p.status == StatusPesanan.diproses)
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 52,
-                      child: OutlinedButton(
-                        onPressed: () async {
-                          final ya = await _tanya(
-                            context,
-                            'Batalkan pesanan ini?',
-                            'Stok porsi akan dikembalikan.',
-                            'Ya, Batalkan',
-                          );
-                          if (ya && context.mounted) {
-                            await _aksi(
-                              context,
-                              () => prov.batalkan(p),
-                              'Pesanan dibatalkan, stok dikembalikan',
-                              segarkanStok: true,
-                            );
-                          }
-                        },
-                        style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.error),
-                        child: const Text('Batalkan',
-                            style: TextStyle(fontSize: 16)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    flex: 2,
-                    child: SizedBox(
-                      height: 52,
-                      child: ElevatedButton(
-                        onPressed: () => _aksi(
-                          context,
-                          () => prov.tandaiDiterima(p),
-                          'Pesanan sudah diterima pelanggan',
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                        ),
-                        child: const Text('Sudah Diterima Pelanggan',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                                fontSize: 15, fontWeight: FontWeight.bold)),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-
-            if (p.status == StatusPesanan.diterima)
-              SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton.icon(
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => PembayaranPesananPage(pesanan: p)),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryDark,
-                    foregroundColor: Colors.white,
-                  ),
-                  icon: const Icon(Icons.payments_outlined),
-                  label: Text('Bayar ${formatRupiah(p.total)}',
-                      style: const TextStyle(
-                          fontSize: 18, fontWeight: FontWeight.bold)),
                 ),
+              ],
+            ),
+
+          if (p.status == StatusPesanan.diproses)
+            Row(
+              children: [
+                Expanded(
+                  child: _tombolBatal('Batalkan', () async {
+                    final ya = await _tanya(
+                      context,
+                      'Batalkan pesanan ini?',
+                      'Stok porsi akan dikembalikan.',
+                      'Ya, Batalkan',
+                    );
+                    if (ya && context.mounted) {
+                      await _aksi(
+                        context,
+                        () => prov.batalkan(p),
+                        'Pesanan dibatalkan, stok dikembalikan',
+                        segarkanStok: true,
+                      );
+                    }
+                  }),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: _tombolUtama(
+                    'Sudah Diterima Pelanggan',
+                    15,
+                    () => _aksi(
+                      context,
+                      () => prov.tandaiDiterima(p),
+                      'Pesanan sudah diterima pelanggan',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+
+          if (p.status == StatusPesanan.diterima)
+            SizedBox(
+              width: double.infinity,
+              height: 56,
+              child: ElevatedButton.icon(
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => PembayaranPesananPage(pesanan: p)),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primaryDark,
+                  foregroundColor: Colors.white,
+                  shape: const StadiumBorder(),
+                ),
+                icon: const Icon(Icons.payments_outlined),
+                label: Text('Bayar ${formatRupiah(p.total)}',
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.bold)),
               ),
-          ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tombolBatal(String teks, VoidCallback onPressed) {
+    return SizedBox(
+      height: 52,
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.error,
+          side: BorderSide(color: AppColors.error.withAlpha(110)),
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          shape: const StadiumBorder(),
         ),
+        child: Text(teks, style: const TextStyle(fontSize: 16)),
+      ),
+    );
+  }
+
+  Widget _tombolUtama(String teks, double ukuran, VoidCallback onPressed) {
+    return SizedBox(
+      height: 52,
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          shape: const StadiumBorder(),
+        ),
+        child: Text(teks,
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: ukuran, fontWeight: FontWeight.bold)),
       ),
     );
   }

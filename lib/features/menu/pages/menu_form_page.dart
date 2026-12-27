@@ -15,6 +15,8 @@ const _targetMargin = 30;
 // Saran harga dibulatkan ke atas ke kelipatan ini (rupiah)
 const _pembulatan = 500;
 
+const _latar = Color(0xFFF6F6F8);
+
 class MenuFormPage extends StatefulWidget {
   final MenuModel? menu; // null = tambah baru, ada isi = ubah
   const MenuFormPage({super.key, this.menu});
@@ -68,6 +70,7 @@ class _MenuFormPageState extends State<MenuFormPage> {
   Future<void> _pilihFoto() async {
     final pilihan = await showModalBottomSheet<String>(
       context: context,
+      backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -77,12 +80,14 @@ class _MenuFormPageState extends State<MenuFormPage> {
           children: [
             const SizedBox(height: 8),
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
+              leading: const Icon(Icons.photo_library_outlined,
+                  color: AppColors.primaryDark),
               title: const Text('Pilih dari Galeri'),
               onTap: () => Navigator.pop(ctx, 'galeri'),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
+              leading: const Icon(Icons.photo_camera_outlined,
+                  color: AppColors.primaryDark),
               title: const Text('Ambil dengan Kamera'),
               onTap: () => Navigator.pop(ctx, 'kamera'),
             ),
@@ -94,6 +99,7 @@ class _MenuFormPageState extends State<MenuFormPage> {
                     style: TextStyle(color: AppColors.error)),
                 onTap: () => Navigator.pop(ctx, 'hapus'),
               ),
+            const SizedBox(height: 8),
           ],
         ),
       ),
@@ -106,18 +112,18 @@ class _MenuFormPageState extends State<MenuFormPage> {
       return;
     }
 
-   try {
-  final sumber =
-      pilihan == 'kamera' ? ImageSource.camera : ImageSource.gallery;
-  final fotoBase64 = await ambilFotoBase64(sumber);
-  if (fotoBase64 != null && mounted) setState(() => _foto = fotoBase64);
-} catch (e) {
-  if (!mounted) return;
-  final pesan = e.toString().replaceFirst('Exception: ', '');
-  ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text('Gagal mengambil foto: $pesan')),
-  );
-}
+    try {
+      final sumber =
+          pilihan == 'kamera' ? ImageSource.camera : ImageSource.gallery;
+      final fotoBase64 = await ambilFotoBase64(sumber);
+      if (fotoBase64 != null && mounted) setState(() => _foto = fotoBase64);
+    } catch (e) {
+      if (!mounted) return;
+      final pesan = e.toString().replaceFirst('Exception: ', '');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal mengambil foto: $pesan')),
+      );
+    }
   }
 
   Future<void> _simpan() async {
@@ -161,166 +167,191 @@ class _MenuFormPageState extends State<MenuFormPage> {
     final kategori = context.watch<MenuProvider>().kategori;
 
     return Scaffold(
+      backgroundColor: _latar,
       appBar: AppBar(
-        title: Text(_modeUbah ? 'Ubah Menu' : 'Tambah Menu Baru'),
+        backgroundColor: _latar,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        title: Text(_modeUbah ? 'Ubah Menu' : 'Tambah Menu Baru',
+            style: const TextStyle(fontWeight: FontWeight.w800)),
       ),
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
           children: [
             // Foto menu
-            const Text('Foto Menu',
-                style: TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 8),
-            Center(
-              child: GestureDetector(
-                onTap: _pilihFoto,
-                child: Stack(
-                  alignment: Alignment.bottomRight,
-                  children: [
-                    FotoMenu(path: _foto, ukuran: 140),
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
+            _bagian([
+              const Center(child: Text('Foto Menu', style: _gayaJudul)),
+              const SizedBox(height: 12),
+              Center(
+                child: GestureDetector(
+                  onTap: _pilihFoto,
+                  child: Stack(
+                    alignment: Alignment.bottomRight,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: FotoMenu(path: _foto, ukuran: 140),
                       ),
-                      child: const Icon(Icons.edit,
-                          size: 16, color: Colors.white),
+                      Container(
+                        margin: const EdgeInsets.all(6),
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: const Icon(Icons.edit,
+                            size: 16, color: Colors.white),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Center(
+                child: Text('Ketuk untuk menambah / mengganti foto',
+                    style: TextStyle(fontSize: 12, color: AppColors.textAbu)),
+              ),
+            ]),
+
+            // Nama dan kategori
+            _bagian([
+              const Text('Nama Menu *', style: _gayaJudul),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _namaCtrl,
+                maxLength: 40,
+                decoration: _dekorasi('Contoh: Mie Ayam Komplit'),
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Nama menu wajib diisi'
+                    : null,
+              ),
+              const SizedBox(height: 8),
+              const Text('Kategori Menu *', style: _gayaJudul),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: kategori.map((k) {
+                  final terpilih = _kategoriId == k.id;
+                  return ChoiceChip(
+                    label: Text(k.nama),
+                    selected: terpilih,
+                    selectedColor: AppColors.primary,
+                    backgroundColor: Colors.white,
+                    shape: const StadiumBorder(),
+                    side: BorderSide(
+                        color: terpilih
+                            ? AppColors.primary
+                            : Colors.black.withAlpha(20)),
+                    labelStyle: TextStyle(
+                        color: terpilih ? Colors.white : Colors.black87,
+                        fontWeight: FontWeight.w600),
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => _kategoriId = k.id),
+                  );
+                }).toList(),
+              ),
+            ]),
+
+            _bagian([
+              // LANGKAH 1: modal bahan (HPP)
+              _judulLangkah('1', 'Modal Bahan untuk 1 Porsi (HPP) *'),
+              const SizedBox(height: 4),
+              const Text('Biaya bahan untuk membuat satu porsi menu ini.',
+                  style: TextStyle(fontSize: 13, color: AppColors.textAbu)),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _modalCtrl,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                onChanged: (_) => setState(() {}),
+                decoration:
+                    _dekorasi('Contoh: 7000').copyWith(prefixText: 'Rp '),
+                validator: (v) => (int.tryParse(v ?? '') ?? 0) <= 0
+                    ? 'Isi modal bahan dulu'
+                    : null,
+              ),
+              const SizedBox(height: 24),
+
+              // LANGKAH 2: harga jual (aktif setelah modal diisi)
+              _judulLangkah('2', 'Harga Jual (Rp) *'),
+              const SizedBox(height: 4),
+              Text(
+                _modal > 0
+                    ? 'Tentukan harga jual, atau gunakan saran di bawah.'
+                    : 'Isi modal bahan dulu, baru harga jual bisa diisi.',
+                style:
+                    const TextStyle(fontSize: 13, color: AppColors.textAbu),
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                controller: _hargaCtrl,
+                enabled: _modal > 0,
+                keyboardType: TextInputType.number,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                onChanged: (_) => setState(() {}),
+                decoration: _dekorasi(
+                        _modal > 0 ? 'Contoh: 10000' : 'Isi modal bahan dulu')
+                    .copyWith(prefixText: 'Rp '),
+                validator: (v) => (int.tryParse(v ?? '') ?? 0) <= 0
+                    ? 'Harga jual wajib diisi'
+                    : null,
+              ),
+
+              // Tombol saran harga
+              if (_modal > 0) ...[
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: _isiHargaOtomatis,
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primaryDark,
+                      backgroundColor: AppColors.primary.withAlpha(20),
+                      side: const BorderSide(color: AppColors.primary),
+                      padding: const EdgeInsets.all(14),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
                     ),
-                  ],
+                    icon: const Icon(Icons.auto_fix_high),
+                    label: Text(
+                      'Isi harga otomatis (${formatRupiah(_hargaSaran)})',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.w700),
+                    ),
+                  ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            const Center(
-              child: Text('Ketuk untuk menambah / mengganti foto',
-                  style: TextStyle(fontSize: 12, color: AppColors.textAbu)),
-            ),
-            const SizedBox(height: 20),
-
-            // Nama
-            const Text('Nama Menu *',
-                style: TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 6),
-            TextFormField(
-              controller: _namaCtrl,
-              maxLength: 40,
-              decoration: _dekorasi('Contoh: Mie Ayam Komplit'),
-              validator: (v) => (v == null || v.trim().isEmpty)
-                  ? 'Nama menu wajib diisi'
-                  : null,
-            ),
-            const SizedBox(height: 12),
-
-            // Kategori
-            const Text('Kategori Menu *',
-                style: TextStyle(fontWeight: FontWeight.w600)),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              children: kategori
-                  .map((k) => ChoiceChip(
-                        label: Text(k.nama),
-                        selected: _kategoriId == k.id,
-                        selectedColor: AppColors.primary,
-                        labelStyle: TextStyle(
-                            color: _kategoriId == k.id ? Colors.white : null),
-                        showCheckmark: false,
-                        onSelected: (_) => setState(() => _kategoriId = k.id),
-                      ))
-                  .toList(),
-            ),
-            const SizedBox(height: 24),
-
-            // LANGKAH 1: modal bahan (HPP)
-            _judulLangkah('1', 'Modal Bahan untuk 1 Porsi (HPP) *'),
-            const SizedBox(height: 4),
-            const Text('Biaya bahan untuk membuat satu porsi menu ini.',
-                style: TextStyle(fontSize: 13, color: AppColors.textAbu)),
-            const SizedBox(height: 6),
-            TextFormField(
-              controller: _modalCtrl,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (_) => setState(() {}),
-              decoration: _dekorasi('Contoh: 7000').copyWith(prefixText: 'Rp '),
-              validator: (v) => (int.tryParse(v ?? '') ?? 0) <= 0
-                  ? 'Isi modal bahan dulu'
-                  : null,
-            ),
-            const SizedBox(height: 24),
-
-            // LANGKAH 2: harga jual (aktif setelah modal diisi)
-            _judulLangkah('2', 'Harga Jual (Rp) *'),
-            const SizedBox(height: 4),
-            Text(
-              _modal > 0
-                  ? 'Tentukan harga jual, atau gunakan saran di bawah.'
-                  : 'Isi modal bahan dulu, baru harga jual bisa diisi.',
-              style: const TextStyle(fontSize: 13, color: AppColors.textAbu),
-            ),
-            const SizedBox(height: 6),
-            TextFormField(
-              controller: _hargaCtrl,
-              enabled: _modal > 0,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              onChanged: (_) => setState(() {}),
-              decoration: _dekorasi(
-                      _modal > 0 ? 'Contoh: 10000' : 'Isi modal bahan dulu')
-                  .copyWith(prefixText: 'Rp '),
-              validator: (v) => (int.tryParse(v ?? '') ?? 0) <= 0
-                  ? 'Harga jual wajib diisi'
-                  : null,
-            ),
-
-            // Tombol saran harga
-            if (_modal > 0) ...[
+              ],
               const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: OutlinedButton.icon(
-                  onPressed: _isiHargaOtomatis,
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primaryDark,
-                    side: const BorderSide(color: AppColors.primary),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                  ),
-                  icon: const Icon(Icons.auto_fix_high),
-                  label: Text(
-                    'Isi harga otomatis (${formatRupiah(_hargaSaran)})',
-                    style: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
-            ],
-            const SizedBox(height: 10),
-            _kotakUntung(),
-            const SizedBox(height: 28),
+              _kotakUntung(),
+            ]),
+            const SizedBox(height: 8),
 
             // Tombol
             SizedBox(
-              height: 50,
+              height: 52,
               child: ElevatedButton.icon(
                 onPressed: _menyimpan ? null : _simpan,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(25)),
+                  elevation: 2,
+                  shape: const StadiumBorder(),
                 ),
                 icon: const Icon(Icons.save_outlined),
-                label: const Text('Simpan Menu'),
+                label: const Text('Simpan Menu',
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
               ),
             ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => Navigator.pop(context),
+              style: TextButton.styleFrom(foregroundColor: AppColors.textAbu),
               child: const Text('Batal'),
             ),
           ],
@@ -329,11 +360,37 @@ class _MenuFormPageState extends State<MenuFormPage> {
     );
   }
 
+  static const _gayaJudul =
+      TextStyle(fontSize: 15, fontWeight: FontWeight.w700);
+
+  // Kartu putih pembungkus tiap bagian form
+  Widget _bagian(List<Widget> isi) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withAlpha(12),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: isi,
+      ),
+    );
+  }
+
   Widget _judulLangkah(String nomor, String teks) {
     return Row(
       children: [
         CircleAvatar(
-          radius: 12,
+          radius: 13,
           backgroundColor: AppColors.primary,
           child: Text(nomor,
               style: const TextStyle(
@@ -341,12 +398,8 @@ class _MenuFormPageState extends State<MenuFormPage> {
                   fontWeight: FontWeight.bold,
                   color: Colors.white)),
         ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(teks,
-              style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.w600)),
-        ),
+        const SizedBox(width: 10),
+        Expanded(child: Text(teks, style: _gayaJudul)),
       ],
     );
   }
@@ -417,11 +470,12 @@ class _MenuFormPageState extends State<MenuFormPage> {
       decoration: BoxDecoration(
         color: warna,
         borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: warnaTeks.withAlpha(50)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(ikon, color: warnaTeks, size: 28),
+          Icon(ikon, color: warnaTeks, size: 26),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -429,11 +483,11 @@ class _MenuFormPageState extends State<MenuFormPage> {
               children: [
                 Text(judul,
                     style: TextStyle(
-                        fontSize: 17,
+                        fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: warnaTeks)),
                 const SizedBox(height: 2),
-                Text(isi, style: TextStyle(fontSize: 15, color: warnaTeks)),
+                Text(isi, style: TextStyle(fontSize: 14, color: warnaTeks)),
               ],
             ),
           ),
@@ -443,14 +497,20 @@ class _MenuFormPageState extends State<MenuFormPage> {
   }
 
   InputDecoration _dekorasi(String hint) {
+    OutlineInputBorder garis(Color warna) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: warna, width: 1.4),
+        );
+
     return InputDecoration(
       hintText: hint,
       filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide.none,
-      ),
+      fillColor: _latar,
+      enabledBorder: garis(Colors.black.withAlpha(15)),
+      disabledBorder: garis(Colors.transparent),
+      focusedBorder: garis(AppColors.primary),
+      errorBorder: garis(AppColors.error),
+      focusedErrorBorder: garis(AppColors.error),
     );
   }
 }
