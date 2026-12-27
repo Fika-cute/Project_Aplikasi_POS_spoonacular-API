@@ -7,6 +7,7 @@ import '../models/menu_model.dart';
 import '../providers/menu_provider.dart';
 import '../widgets/hapus_menu_sheet.dart';
 import 'menu_form_page.dart';
+import 'menu_spoonacular_page.dart';
 
 class MenuPage extends StatelessWidget {
   const MenuPage({super.key});
@@ -23,6 +24,13 @@ class MenuPage extends StatelessWidget {
         const SnackBar(content: Text('Menu berhasil disimpan!')),
       );
     }
+  }
+
+  void _bukaSpoonacular(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const MenuSpoonacularPage()),
+    );
   }
 
   Future<void> _hapus(BuildContext context, MenuModel menu) async {
@@ -58,15 +66,39 @@ class MenuPage extends StatelessWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _bukaForm(context),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 3,
-        shape: const StadiumBorder(),
-        icon: const Icon(Icons.add),
-        label: const Text('Tambah Menu',
-            style: TextStyle(fontWeight: FontWeight.w700)),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          // Tombol baru: menuju menu dari Spoonacular (gaya outline, beda dengan Tambah Menu)
+          FloatingActionButton.extended(
+            heroTag: 'fab_spoonacular',
+            onPressed: () => _bukaSpoonacular(context),
+            backgroundColor: Colors.white,
+            foregroundColor: AppColors.primaryDark,
+            elevation: 3,
+            shape: StadiumBorder(
+              side: BorderSide(color: AppColors.primary, width: 1.5),
+            ),
+            icon: const Icon(Icons.cloud_download_outlined),
+            label: const Text('Impor dari Spoonacular',
+                style: TextStyle(fontWeight: FontWeight.w700)),
+          ),
+          const SizedBox(height: 12),
+
+          // Tombol lama: menuju form tambah menu
+          FloatingActionButton.extended(
+            heroTag: 'fab_tambah',
+            onPressed: () => _bukaForm(context),
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            elevation: 3,
+            shape: const StadiumBorder(),
+            icon: const Icon(Icons.add),
+            label: const Text('Tambah Menu',
+                style: TextStyle(fontWeight: FontWeight.w700)),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -114,7 +146,7 @@ class MenuPage extends StatelessWidget {
                 : p.menuTampil.isEmpty
                     ? _kosong()
                     : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 160),
                         itemCount: p.menuTampil.length,
                         itemBuilder: (_, i) =>
                             _kartu(context, p.menuTampil[i]),
