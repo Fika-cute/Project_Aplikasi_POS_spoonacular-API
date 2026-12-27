@@ -3,6 +3,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/widgets/logo_amore.dart';
 import 'package:provider/provider.dart';
 import '../auth/providers/auth_provider.dart';
+import '../onboarding/onboarding_page.dart';
 
 
 class SplashPage extends StatefulWidget {
@@ -24,7 +25,7 @@ class _SplashPageState extends State<SplashPage>
     super.initState();
         _sesi = context.read<AuthProvider>().pulihkanSesi();
 
-    // Satu animasi 2,8 detik: logo muncul di awal, bar loading terus berjalan
+    // Satu animasi 
     _ctrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2800),
@@ -45,9 +46,14 @@ class _SplashPageState extends State<SplashPage>
     _ctrl.addStatusListener((status) async {
       if (status == AnimationStatus.completed) {
         final sudahLogin = await _sesi;
+        var tujuan = '/dashboard';
+        if (!sudahLogin) {
+          tujuan = await OnboardingPage.sudahDilihat()
+              ? '/login'
+              : '/onboarding';
+        }
         if (!mounted) return;
-        Navigator.pushReplacementNamed(
-            context, sudahLogin ? '/dashboard' : '/login');
+        Navigator.pushReplacementNamed(context, tujuan);
       }
     });
   }

@@ -5,7 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../core/theme/app_colors.dart';
 
-// API key diisi saat menjalankan aplikasi:
+// API key spoonacular diisi saat menjalankan aplikasi:
 // flutter run --dart-define=SPOONACULAR_KEY=key_kamu
 const _apiKey = String.fromEnvironment('SPOONACULAR_KEY');
 
