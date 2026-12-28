@@ -61,6 +61,17 @@ class AuthRepository {
     }
   }
 
+  Future<String?> ubahNama(String nama) async {
+    final u = _auth.currentUser;
+    if (u == null) return 'Sesi login tidak ditemukan. Silakan login ulang.';
+    try {
+      await u.updateDisplayName(nama);
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return 'Gagal menyimpan nama (${e.code}).';
+    }
+  }
+
   // Untuk "Lupa password?" di layar login
   Future<String?> kirimResetPassword(String email) async {
     try {

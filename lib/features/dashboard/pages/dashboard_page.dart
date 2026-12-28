@@ -9,6 +9,7 @@ import '../../pengeluaran/pages/pengeluaran_page.dart';
 import '../models/dashboard_data.dart';
 import '../providers/dashboard_provider.dart';
 import '../../auth/pages/ganti_password_page.dart';
+import '../../auth/pages/profile_page.dart';
 import '../../menu_dunia/pages/menu_dunia_page.dart';
 
 class DashboardPage extends StatelessWidget {
@@ -121,9 +122,25 @@ class DashboardPage extends StatelessWidget {
                       builder: (_) => const GantiPasswordPage()),
                 );
               }
+              if (v == 'profil') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const ProfilePage()),
+                );
+              }
               if (v == 'logout') _logout(context);
             },
             itemBuilder: (_) => const [
+              PopupMenuItem(
+                value: 'profil',
+                child: Row(
+                  children: [
+                    Icon(Icons.person_outline, size: 18),
+                    SizedBox(width: 8),
+                    Text('Profil'),
+                  ],
+                ),
+              ),
               PopupMenuItem(
                 value: 'password',
                 child: Row(

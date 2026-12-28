@@ -20,7 +20,6 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       user = await _repo.login(email, password);
-      user = await _repo.login(email, password);
       if (user != null) await Seeder.run();
     } on FirebaseAuthException catch (e) {
       user = null;
@@ -51,6 +50,15 @@ class AuthProvider extends ChangeNotifier {
 
   Future<String?> kirimResetPassword(String email) {
     return _repo.kirimResetPassword(email);
+  }
+
+  Future<String?> ubahNama(String nama) async {
+    final pesan = await _repo.ubahNama(nama);
+    if (pesan == null) {
+      user = _repo.pulihkanSesi();
+      notifyListeners();
+    }
+    return pesan;
   }
 
   Future<void> logout() async {
